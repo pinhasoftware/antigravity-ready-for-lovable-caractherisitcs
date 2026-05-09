@@ -19,12 +19,10 @@ const SECTIONS: SettingsSection[] = [
   { id: "geral", label: "Geral", icon: SettingsIcon, items: ["Idioma", "Fuso horário", "Formato de data", "Unidade de peso"] },
   { id: "perfil", label: "Perfil", icon: User, items: ["Nome", "Idade", "Peso", "Altura", "Objetivos", "Lesões", "Restrições"] },
   { id: "treino", label: "Preferências de Treino", icon: Dumbbell, items: ["Nível", "Dias preferidos", "Horário preferido", "Equipamento disponível", "Tipo de treino", "Hipertrofia", "Força", "Perda de peso", "Resistência"] },
-  { id: "notificacoes", label: "Notificações", icon: Bell, items: ["Mensagens do PT", "Lembretes de treino", "Lembretes de pagamento", "Check-ins", "Som das notificações"] },
+  { id: "notificacoes", label: "Notificações", icon: Bell, items: ["Mensagens do PT", "Lembretes de treino", "Check-ins", "Som das notificações"] },
   { id: "agendamento", label: "Agendamento", icon: Calendar, items: ["Disponibilidade", "Modalidade preferida", "Presencial", "Online"] },
-  { id: "pagamentos", label: "Pagamentos e Assinatura", icon: Wallet, items: ["Método de pagamento", "MB WAY", "Histórico", "Gerir assinatura"] },
   { id: "aparencia", label: "Aparência", icon: Palette, items: ["Tema", "Escuro", "Claro"] },
   { id: "seguranca", label: "Privacidade e Segurança", icon: Shield, items: ["Alterar palavra-passe", "Autenticação de dois fatores", "2FA", "Terminar sessão", "Eliminar conta"] },
-  { id: "avancadas", label: "Avançadas", icon: Cog, items: ["Versão", "Exportar dados", "Enviar feedback", "Termos de Serviço", "Política de Privacidade"] },
 ];
 
 export default function ClientSettings() {
@@ -81,6 +79,10 @@ export default function ClientSettings() {
             { value: "kg", label: "Quilogramas (kg)" },
             { value: "lbs", label: "Libras (lbs)" },
           ]}/>
+          <div className="pt-4 flex flex-col gap-2">
+            <Button variant="outline" className="w-full justify-start text-xs text-muted-foreground">Política de Privacidade</Button>
+            <Button variant="outline" className="w-full justify-start text-xs text-muted-foreground">Termos e Condições</Button>
+          </div>
         </Section>
       )}
 
@@ -125,7 +127,6 @@ export default function ClientSettings() {
         <Section title="Notificações" desc="O que queres receber no telemóvel">
           <FieldToggle label="Mensagens do PT" defaultChecked />
           <FieldToggle label="Lembretes de treino" defaultChecked />
-          <FieldToggle label="Lembretes de pagamento" defaultChecked />
           <FieldToggle label="Check-ins" defaultChecked />
           <FieldToggle label="Som das notificações" defaultChecked />
         </Section>
@@ -141,17 +142,7 @@ export default function ClientSettings() {
         </Section>
       )}
 
-      {active === "pagamentos" && (
-        <Section title="Pagamentos e Assinatura" desc="Método atual e histórico">
-          <FieldSelect label="Método de pagamento" defaultValue="mbway" options={[
-            { value: "mbway", label: "MB WAY" },
-            { value: "transferencia", label: "Transferência" },
-            { value: "cartao", label: "Cartão" },
-          ]}/>
-          <Button variant="outline" className="w-full">Ver histórico de pagamentos</Button>
-          <Button variant="outline" className="w-full">Gerir assinatura</Button>
-        </Section>
-      )}
+
 
       {active === "aparencia" && (
         <Section title="Aparência" desc="Tema da app">
@@ -170,15 +161,7 @@ export default function ClientSettings() {
         </Section>
       )}
 
-      {active === "avancadas" && (
-        <Section title="Avançadas" desc="Dados e legal">
-          <Field label="Versão"><Input value="v1.0.0" readOnly /></Field>
-          <Button variant="outline" className="w-full justify-start">Exportar os meus dados</Button>
-          <Button variant="outline" className="w-full justify-start">Enviar feedback</Button>
-          <Button variant="ghost" className="w-full justify-start text-xs text-muted-foreground">Termos de Serviço</Button>
-          <Button variant="ghost" className="w-full justify-start text-xs text-muted-foreground">Política de Privacidade</Button>
-        </Section>
-      )}
+
     </SettingsLayout>
   );
 }

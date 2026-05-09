@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
-import { Apple, Flame, Beef, Wheat, Droplet, Lightbulb, ShoppingCart, Plus, Trash2, Check } from "lucide-react";
-import { mockMeals } from "@/lib/mocks";
+import { useEffect, useState, useMemo } from "react";
+import { Apple, Flame, Beef, Wheat, Droplet, Lightbulb, ShoppingCart, Plus, Trash2, Check, ChevronDown, ChevronUp, Calendar, History, Share2 } from "lucide-react";
+import { mockMeals, MockMeal } from "@/lib/mocks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { pt } from "date-fns/locale";
+import { toast } from "sonner";
 
 const totals = mockMeals.reduce(
   (acc, m) => ({
@@ -77,7 +81,7 @@ export default function ClientNutrition() {
           </p>
         </TabsContent>
 
-        {/* TAB 2: macros (versão original) */}
+        {/* TAB 2: macros & refeições interactivas */}
         <TabsContent value="macros" className="mt-5">
           <div className="glass rounded-3xl p-5">
             <div className="flex items-center justify-between">
@@ -98,33 +102,27 @@ export default function ClientNutrition() {
             </div>
           </div>
 
-          <h2 className="mb-3 mt-6 text-xs font-bold uppercase tracking-wider text-muted-foreground">Refeições</h2>
+          <div className="mb-3 mt-6 flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">O meu plano alimentar</h2>
+            <div className="flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1">
+              <Share2 className="h-3 w-3 text-muted-foreground" />
+              <span className="text-[10px] font-bold text-muted-foreground uppercase">Acesso do PT</span>
+              <input 
+                type="checkbox" 
+                className="h-3 w-3 rounded accent-primary" 
+                defaultChecked 
+                onChange={(e) => toast.success(e.target.checked ? "PT agora pode ver as tuas notas" : "Acesso do PT removido")}
+              />
+            </div>
+          </div>
+
           <div className="space-y-3">
             {mockMeals.map((m) => (
-              <div key={m.id} className="glass rounded-2xl p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold tabular-nums">{m.time}</span>
-                    <p className="text-sm font-bold">{m.name}</p>
-                  </div>
-                  <p className="text-xs font-semibold text-muted-foreground">{m.kcal} kcal</p>
-                </div>
-                <ul className="space-y-1">
-                  {m.items.map((it, i) => (
-                    <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="h-1 w-1 rounded-full bg-primary" />
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 flex gap-2">
-                  <Pill label={`P ${m.protein}g`} />
-                  <Pill label={`H ${m.carbs}g`} />
-                  <Pill label={`G ${m.fat}g`} />
-                </div>
-              </div>
+              <MealSection key={m.id} meal={m} />
             ))}
           </div>
+
+          <PastNotesSection />
 
           <p className="mt-6 rounded-2xl bg-secondary/40 p-3 text-center text-[11px] text-muted-foreground">
             🔒 Plano gerido pelo teu PT. Para alterações, fala no chat.
@@ -158,6 +156,175 @@ function Macro({ icon: Icon, label, value, target, unit, color }: { icon: React.
 
 function Pill({ label }: { label: string }) {
   return <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{label}</span>;
+}
+
+const NOTES_KEY = "fitpilot.nutrition.notes";
+
+function MealSection({ meal }: { meal: MockMeal }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showRecs, setShowRecs] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
+  
+  const [notes, setNotes] = useState<Record<string, Record<string, string>>>(() => {
+    try {
+      const raw = localStorage.getItem(NOTES_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  });
+
+  const currentNote = notes[meal.id]?.[selectedDate] || "";
+
+  function handleNoteChange(val: string) {
+    // Implement bullet point logic: replace "- " with "• " at the start of a line
+    const lines = val.split("\n");
+    const processedLines = lines.map(line => {
+      if (line.startsWith("- ")) {
+        return "• " + line.substring(2);
+      }
+      return line;
+    });
+    const processed = processedLines.join("\n");
+    
+    const nextNotes = {
+      ...notes,
+      [meal.id]: {
+        ...(notes[meal.id] || {}),
+        [selectedDate]: processed
+      }
+    };
+    setNotes(nextNotes);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(nextNotes));
+  }
+
+  return (
+    <div className={cn("glass overflow-hidden rounded-2xl transition-all duration-300", isExpanded && "ring-2 ring-primary/20 shadow-lg")}>
+      <button 
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="flex w-full items-center justify-between p-4 text-left"
+      >
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold tabular-nums">{meal.time}</span>
+          <div>
+            <p className="text-sm font-bold">{meal.name}</p>
+            <p className="text-[10px] font-medium text-muted-foreground">{meal.kcal} kcal · P:{meal.protein}g H:{meal.carbs}g G:{meal.fat}g</p>
+          </div>
+        </div>
+        {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+      </button>
+
+      {isExpanded && (
+        <div className="border-t border-border/40 bg-secondary/10 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="space-y-4">
+            {/* Recommendations Dropdown */}
+            <div className="rounded-xl bg-background/60 p-1">
+              <button 
+                onClick={() => setShowRecs(!showRecs)}
+                className="flex w-full items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"
+              >
+                <span>Recomendações do PT</span>
+                {showRecs ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              </button>
+              {showRecs && (
+                <div className="px-3 pb-3 pt-1 animate-in fade-in duration-200">
+                  <ul className="space-y-2">
+                    {meal.items.map((it, i) => (
+                      <li key={i} className="flex items-center gap-2 text-sm">
+                        <Check className="h-3 w-3 text-primary" />
+                        {it}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 rounded-lg bg-primary/5 p-2 text-[11px] leading-relaxed text-muted-foreground border border-primary/10">
+                    💡 <strong>Dica:</strong> {ptTips[Math.floor(Math.random() * ptTips.length)]}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Student Notes */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">O que comi hoje</label>
+                <div className="relative flex items-center gap-1">
+                  <Calendar className="h-3 w-3 text-muted-foreground" />
+                  <Input 
+                    type="date" 
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="h-7 w-28 border-none bg-transparent p-0 text-[11px] font-semibold text-foreground focus-visible:ring-0"
+                  />
+                </div>
+              </div>
+              
+              <Textarea 
+                value={currentNote}
+                onChange={(e) => handleNoteChange(e.target.value)}
+                placeholder="Escreve aqui o que comeste... (usa '-' para listas)"
+                className="min-h-[100px] resize-none border-none bg-background/80 text-sm focus-visible:ring-1 focus-visible:ring-primary/20"
+              />
+              <p className="text-[10px] italic text-muted-foreground">
+                As notas são guardadas automaticamente e visíveis para o teu PT.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PastNotesSection() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [notes] = useState<Record<string, Record<string, string>>>(() => {
+    try {
+      const raw = localStorage.getItem(NOTES_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  });
+
+  const history = useMemo(() => {
+    const list: { mealId: string; date: string; content: string }[] = [];
+    Object.entries(notes).forEach(([mealId, dateObj]) => {
+      Object.entries(dateObj).forEach(([date, content]) => {
+        if (content.trim()) list.push({ mealId, date, content });
+      });
+    });
+    return list.sort((a, b) => b.date.localeCompare(a.date));
+  }, [notes]);
+
+  if (history.length === 0) return null;
+
+  return (
+    <div className="mt-6">
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex w-full items-center justify-between rounded-2xl bg-secondary/40 px-4 py-3 text-left transition-colors hover:bg-secondary/60"
+      >
+        <div className="flex items-center gap-2">
+          <History className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-bold">Histórico de Refeições</span>
+        </div>
+        {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+      </button>
+
+      {isOpen && (
+        <div className="mt-2 space-y-2 animate-in fade-in duration-300">
+          {history.slice(0, 10).map((h, i) => {
+            const meal = mockMeals.find(m => m.id === h.mealId);
+            return (
+              <div key={i} className="glass rounded-xl p-3">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[10px] font-bold uppercase text-primary">{meal?.name || "Refeição"}</p>
+                  <p className="text-[10px] text-muted-foreground">{format(new Date(h.date), "d 'de' MMM", { locale: pt })}</p>
+                </div>
+                <p className="whitespace-pre-wrap text-xs text-muted-foreground leading-relaxed">{h.content}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ----------------- Shopping list -----------------

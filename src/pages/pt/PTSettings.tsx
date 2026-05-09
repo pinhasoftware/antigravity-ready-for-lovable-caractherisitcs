@@ -103,6 +103,10 @@ export default function PTSettings() {
             { value: "kg", label: "Quilogramas (kg)" },
             { value: "lbs", label: "Libras (lbs)" },
           ]}/>
+          <div className="pt-4 flex flex-col gap-2">
+            <Button variant="outline" className="w-full justify-start text-xs text-muted-foreground">Política de Privacidade</Button>
+            <Button variant="outline" className="w-full justify-start text-xs text-muted-foreground">Termos e Condições</Button>
+          </div>
         </Section>
       )}
 

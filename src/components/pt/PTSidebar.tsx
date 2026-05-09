@@ -26,8 +26,12 @@ export function PTSidebar() {
   return (
     <aside className="hidden h-[100dvh] w-64 shrink-0 flex-col border-r border-border/60 bg-background/95 backdrop-blur-xl md:flex">
       <div className="flex items-center gap-2 px-5 py-5">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-background border border-border/40 shadow-sm overflow-hidden">
-          <img src={herclesLogo} alt="H" className="h-6 w-auto" />
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-black shadow-sm overflow-hidden border border-white/10">
+          <img 
+            src={herclesLogo} 
+            alt="Hercles" 
+            className="h-6 w-auto brightness-0 invert" 
+          />
         </div>
         <div className="leading-tight">
           <p className="text-sm font-bold tracking-tight">Hercles</p>
