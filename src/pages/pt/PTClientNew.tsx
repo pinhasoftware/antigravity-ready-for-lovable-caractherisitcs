@@ -109,7 +109,7 @@ export default function PTClientNew() {
   }
 
   return (
-    <div className="min-h-screen px-5 pb-24 pt-6">
+    <div className="h-full overflow-y-auto px-5 pb-24 pt-6">
       <Link to="/pt/clients" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Link>

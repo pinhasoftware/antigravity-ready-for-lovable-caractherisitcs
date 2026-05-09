@@ -8,7 +8,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { pt as ptLocale } from "date-fns/locale";
 import { usePTUI, type CRMTab, type CRMFilters } from "@/contexts/PTUIContext";
-import { mockClients, mockSessions, mockPayments } from "@/lib/mocks";
+import { mockClients, mockSessions, mockPayments, type MockClient } from "@/lib/mocks";
 import { fmtEUR } from "@/lib/format";
 
 import { Button } from "@/components/ui/button";
@@ -36,14 +36,14 @@ export default function PTCRM() {
   // Mobile orientation handling
   useEffect(() => {
     const isMobile = window.innerWidth < 768;
-    if (isMobile && screen.orientation && screen.orientation.lock) {
-      screen.orientation.lock("landscape").catch(() => {
+    if (isMobile && screen.orientation && (screen.orientation as any).lock) {
+      (screen.orientation as any).lock("landscape").catch(() => {
         // Silently ignore if not supported or denied
       });
     }
     return () => {
-      if (isMobile && screen.orientation && screen.orientation.unlock) {
-        screen.orientation.unlock();
+      if (isMobile && screen.orientation && (screen.orientation as any).unlock) {
+        (screen.orientation as any).unlock();
       }
     };
   }, []);
@@ -86,8 +86,12 @@ export default function PTCRM() {
       return true;
     }).sort((a, b) => {
       if (!sortConfig) return 0;
-      let valA: any = a[sortConfig.key as keyof typeof a];
-      let valB: any = b[sortConfig.key as keyof typeof b];
+      const key = sortConfig.key as keyof MockClient;
+      let valA = a[key];
+      let valB = b[key];
+
+      if (valA === undefined || valA === null) return 1;
+      if (valB === undefined || valB === null) return -1;
 
       if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
       if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
@@ -234,8 +238,9 @@ export default function PTCRM() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {filteredClients.map(client => {
-                  const hasOverdue = mockPayments.some(p => p.client_id === client.id && !p.paid && new Date(p.due_date) < new Date());
-                  const overdueDays = hasOverdue ? Math.floor((Date.now() - new Date(mockPayments.find(p => p.client_id === client.id && !p.paid)!.due_date).getTime()) / 86400000) : 0;
+                  const overduePayment = mockPayments.find(p => p.client_id === client.id && !p.paid && new Date(p.due_date) < new Date());
+                  const hasOverdue = !!overduePayment;
+                  const overdueDays = overduePayment ? Math.floor((Date.now() - new Date(overduePayment.due_date).getTime()) / 86400000) : 0;
                   const timeAsClient = client.start_date ? Math.floor((Date.now() - new Date(client.start_date).getTime()) / (1000 * 60 * 60 * 24 * 30)) : 0;
                   
                   // Mock random last workout time for demonstration
@@ -334,7 +339,7 @@ function Th({ label, sortKey, currentSort, onSort }: { label: string; sortKey?: 
   );
 }
 
-function ClientActions({ client }: { client: any }) {
+function ClientActions({ client }: { client: MockClient }) {
   const navigate = useNavigate();
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");

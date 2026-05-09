@@ -220,28 +220,32 @@ export default function PTClients() {
       return;
     }
     if (result.action === "add" && result.payload.scheduled_at && result.payload.client_id) {
+      const { scheduled_at, client_id, duration_min, type: sType, status, paid } = result.payload;
       const newSession: MockSession = {
         id: `ai-${Date.now()}`,
-        client_id: result.payload.client_id,
-        scheduled_at: result.payload.scheduled_at,
-        duration_min: result.payload.duration_min ?? 60,
-        type: result.payload.type ?? "presencial",
-        status: result.payload.status ?? "agendado",
-        paid: result.payload.paid ?? false,
+        client_id,
+        scheduled_at,
+        duration_min: duration_min ?? 60,
+        type: sType ?? "presencial",
+        status: status ?? "agendado",
+        paid: paid ?? false,
       };
       setSessions((prev) => [...prev, newSession]);
       setSelectedDay(new Date(newSession.scheduled_at));
       toast.success(result.message, { id: "ai-cal" });
     } else if (result.action === "remove" && result.payload.id) {
-      setSessions((prev) => prev.filter((s) => s.id !== result.payload!.id));
+      const removeId = result.payload.id;
+      setSessions((prev) => prev.filter((s) => s.id !== removeId));
       toast.success(result.message, { id: "ai-cal" });
     } else if (result.action === "move" && result.payload.id && result.payload.scheduled_at) {
+      const moveId = result.payload.id;
+      const moveTo = result.payload.scheduled_at;
       setSessions((prev) =>
         prev.map((s) =>
-          s.id === result.payload!.id ? { ...s, scheduled_at: result.payload!.scheduled_at! } : s,
+          s.id === moveId ? { ...s, scheduled_at: moveTo } : s
         ),
       );
-      setSelectedDay(new Date(result.payload.scheduled_at));
+      setSelectedDay(new Date(moveTo));
       toast.success(result.message, { id: "ai-cal" });
     }
     setAiInput("");
@@ -432,7 +436,7 @@ export default function PTClients() {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      const token = (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)).replace(/-/g, "");
+                      const token = (typeof window !== "undefined" && window.crypto?.randomUUID ? window.crypto.randomUUID() : Math.random().toString(36).slice(2)).replace(/-/g, "");
                       const url = `${window.location.origin}/auth?invite=${token}`;
                       navigator.clipboard.writeText(url);
                       toast.success(`Link de ${c.full_name} copiado`, { description: url });
@@ -473,11 +477,11 @@ export default function PTClients() {
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Nova hora (opcional)</label>
                 <TimeSelect
-                  value={newTime || format(new Date(sessions.find(s => s.id === dropConfirm.sessionId)?.scheduled_at || Date.now()), "HH:mm")}
+                  value={newTime || (dropConfirm && sessions.find(s => s.id === dropConfirm.sessionId)?.scheduled_at ? format(new Date(sessions.find(s => s.id === dropConfirm.sessionId)!.scheduled_at), "HH:mm") : "09:00")}
                   onChange={(v) => setNewTime(v)} 
                 />
                 <p className="text-[10px] text-muted-foreground">
-                  Deixa em branco para manter a hora original ({format(new Date(sessions.find(s => s.id === dropConfirm.sessionId)?.scheduled_at || Date.now()), "HH:mm")}).
+                  Deixa em branco para manter a hora original ({dropConfirm && sessions.find(s => s.id === dropConfirm.sessionId)?.scheduled_at ? format(new Date(sessions.find(s => s.id === dropConfirm.sessionId)!.scheduled_at), "HH:mm") : "09:00"}).
                 </p>
               </div>
             </div>
