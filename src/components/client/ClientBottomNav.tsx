@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Dumbbell, MessageCircle, Apple, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mockChats } from "@/lib/mocks";
@@ -6,7 +6,7 @@ import { mockChats } from "@/lib/mocks";
 const ME_ID = "c1";
 
 export function ClientBottomNav() {
-  const { pathname } = useLocation();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const unread = mockChats.filter((m) => m.client_id === ME_ID && m.sender_role === "trainer" && !m.read).length;
 
   const tabs = [
@@ -25,9 +25,8 @@ export function ClientBottomNav() {
             const active = end ? pathname === to : pathname.startsWith(to);
             return (
               <li key={to}>
-                <NavLink
+                <Link
                   to={to}
-                  end={end}
                   className={cn(
                     "flex flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors",
                     active ? "text-primary" : "text-muted-foreground hover:text-foreground",
@@ -42,7 +41,7 @@ export function ClientBottomNav() {
                     )}
                   </div>
                   <span>{label}</span>
-                </NavLink>
+                </Link>
               </li>
             );
           })}

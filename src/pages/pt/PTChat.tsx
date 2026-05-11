@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, Link } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { ArrowLeft, Sparkles, MessageCircle, MessageSquarePlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -31,7 +32,7 @@ const SUGGESTIONS_BANK: Record<string, string[]> = {
 };
 
 export default function PTChat() {
-  const { clientId } = useParams();
+  const { clientId } = useParams({ strict: false });
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [chatStore, setChatStore] = usePageState<MockChatMessage[]>("pt.chat.store", [...mockChats]);
@@ -51,7 +52,7 @@ export default function PTChat() {
   function addClient(id: string) {
     setAddedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setSearch("");
-    navigate(`/pt/chat/${id}`);
+    navigate({ to: `/pt/chat/${id}` });
   }
 
   const threads = useMemo(() => {
@@ -286,7 +287,7 @@ export default function PTChat() {
         )}
       >
         {clientId ? (
-          <ChatThread client={client} chatStore={chatStore} setChatStore={setChatStore} onBack={() => navigate("/pt/chat")} />
+          <ChatThread client={client} chatStore={chatStore} setChatStore={setChatStore} onBack={() => navigate({ to: "/pt/chat" })} />
         ) : (
           <div className="flex flex-col items-center justify-center text-muted-foreground opacity-60">
             <MessageCircle className="h-12 w-12 mb-4" />

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { addDays, endOfWeek, format, isSameDay, startOfWeek, subDays } from "date-fns";
 import { pt } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Mic, Send, UserPlus, Link2 } from "lucide-react";

@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { ArrowLeft, GripVertical, Plus, Sparkles, Trash2, Link2, Unlink, Video, Upload, Check, X, BookMarked, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ function saveYTLibrary(links: YTLink[]) {
 }
 
 export default function PTWorkoutBuilder() {
-  const { clientId, workoutId } = useParams();
+  const { clientId, workoutId } = useParams({ strict: false });
   const navigate = useNavigate();
   const client = clientId ? clientById(clientId) : undefined;
   const initial = mockWorkouts.find((w) => w.id === workoutId)?.exercises ?? [];

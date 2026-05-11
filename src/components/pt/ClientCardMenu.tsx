@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,7 +66,7 @@ export function ClientCardMenu({ clientId, clientName, onDeleted, className }: P
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onClick={() => navigate(`/pt/clients/${clientId}`)}>
+          <DropdownMenuItem onClick={() => navigate({ to: `/pt/clients/${clientId}` })}>
             <Pencil className="mr-2 h-4 w-4" /> Editar info
           </DropdownMenuItem>
           <DropdownMenuItem

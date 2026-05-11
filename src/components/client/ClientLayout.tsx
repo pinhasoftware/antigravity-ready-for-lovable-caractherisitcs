@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "@tanstack/react-router";
 import { ClientBottomNav } from "./ClientBottomNav";
 import { useDemo } from "@/contexts/DemoContext";
 import { mockClients } from "@/lib/mocks";

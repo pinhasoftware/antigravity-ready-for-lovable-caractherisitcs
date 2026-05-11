@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Users, Sparkles, MessageCircle, BarChart3, Settings as SettingsIcon, Briefcase } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePTUI } from "@/contexts/PTUIContext";
@@ -8,7 +8,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import herclesLogo from "@/assets/hercles-logo.png";
 
 export function PTSidebar() {
-  const { pathname } = useLocation();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { resolveClientsRoute } = usePTUI();
   const { profile } = useProfile();
   const unread = mockChats.filter((m) => m.sender_role === "client" && !m.read).length;
@@ -23,15 +23,13 @@ export function PTSidebar() {
     { to: "/pt/crm", label: "CRM", icon: Briefcase, match: "/pt/crm", badge: 0 },
   ];
 
+  const settingsActive = pathname.startsWith("/pt/settings");
+
   return (
     <aside className="hidden h-[100dvh] w-64 shrink-0 flex-col border-r border-border/60 bg-background/95 backdrop-blur-xl md:flex">
       <div className="flex items-center gap-2 px-5 py-5">
         <div className="grid h-9 w-9 place-items-center rounded-xl bg-black shadow-sm overflow-hidden border border-white/10">
-          <img 
-            src={herclesLogo} 
-            alt="Hercles" 
-            className="h-6 w-auto brightness-0 invert" 
-          />
+          <img src={herclesLogo} alt="Hercles" className="h-6 w-auto brightness-0 invert" />
         </div>
         <div className="leading-tight">
           <p className="text-sm font-bold tracking-tight">Hercles</p>
@@ -45,9 +43,8 @@ export function PTSidebar() {
             const active = end ? pathname === match : pathname.startsWith(match);
             return (
               <li key={label}>
-                <NavLink
+                <Link
                   to={to}
-                  end={end}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     active
@@ -64,7 +61,7 @@ export function PTSidebar() {
                       {badge}
                     </span>
                   )}
-                </NavLink>
+                </Link>
               </li>
             );
           })}
@@ -72,14 +69,12 @@ export function PTSidebar() {
       </nav>
 
       <div className="border-t border-border/60 p-3">
-        <NavLink
+        <Link
           to="/pt/settings"
-          className={({ isActive }) =>
-            cn(
-              "flex items-center gap-3 rounded-xl p-2 transition-colors",
-              isActive ? "bg-secondary" : "hover:bg-secondary/60",
-            )
-          }
+          className={cn(
+            "flex items-center gap-3 rounded-xl p-2 transition-colors",
+            settingsActive ? "bg-secondary" : "hover:bg-secondary/60",
+          )}
         >
           <UserAvatar name={profile.pt.name || "PT"} src={profile.pt.avatarDataUrl} size="sm" />
           <div className="min-w-0 flex-1 leading-tight">
@@ -87,7 +82,7 @@ export function PTSidebar() {
             <p className="text-[10px] text-muted-foreground">Definições</p>
           </div>
           <SettingsIcon className="h-4 w-4 text-muted-foreground" />
-        </NavLink>
+        </Link>
       </div>
     </aside>
   );

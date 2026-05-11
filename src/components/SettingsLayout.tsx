@@ -1,6 +1,6 @@
 import { ReactNode, useMemo, useState } from "react";
 import { ArrowLeft, Search, ChevronRight, ChevronDown } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function SettingsLayout({ title, backTo, sections, active, onSelect, chil
     if (active) {
       onSelect(null);
     } else {
-      navigate(backTo);
+      navigate({ to: backTo });
     }
   }
 

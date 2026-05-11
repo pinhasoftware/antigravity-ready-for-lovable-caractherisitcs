@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import {
   ChevronRight, Sparkles, Users as UsersIcon, Wallet, MessageSquare,
   Activity, Settings as SettingsIcon, Trophy, MessageCircle, CreditCard,

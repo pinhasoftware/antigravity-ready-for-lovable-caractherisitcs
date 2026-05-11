@@ -6,7 +6,7 @@ import { pt } from "date-fns/locale";
 import { fmtEUR } from "@/lib/format";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { mockClients, mockSessions, mockPayments, clientById, type MockPayment } from "@/lib/mocks";
 import { toast } from "sonner";
 
@@ -133,7 +133,7 @@ export default function PTBusiness() {
           variant="default" 
           size="sm" 
           className="md:hidden" 
-          onClick={() => navigate("/pt/crm")}
+          onClick={() => navigate({ to: "/pt/crm" })}
         >
           Ver CRM
         </Button>

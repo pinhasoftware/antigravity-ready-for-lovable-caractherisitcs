@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { 
   Search, Plus, Filter, MoreHorizontal, MessageCircle, 
   CheckCircle, FileText, UserCircle, Link as LinkIcon, Trash2,

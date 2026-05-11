@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { Bell, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -67,7 +67,7 @@ export function NotificationsBell({ items, align = "right", storageKey = "fitpil
 
   function go(to?: string) {
     setOpen(false);
-    if (to) navigate(to);
+    if (to) navigate({ to });
   }
 
   function clearAll() {

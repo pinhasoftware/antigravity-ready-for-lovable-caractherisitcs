@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import {
   Flame, Calendar, Trophy, ChevronRight, Dumbbell, Zap, Settings as SettingsIcon, ClipboardList,
   CreditCard, Apple, MessageCircle, Activity, Trophy as TrophyIcon, ShieldCheck, Sparkles,

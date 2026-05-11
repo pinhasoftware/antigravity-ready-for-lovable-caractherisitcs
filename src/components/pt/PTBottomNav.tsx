@@ -1,11 +1,11 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Users, Sparkles, MessageCircle, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePTUI } from "@/contexts/PTUIContext";
 import { mockChats, overduePayments } from "@/lib/mocks";
 
 export function PTBottomNav() {
-  const { pathname } = useLocation();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { resolveClientsRoute } = usePTUI();
   const unreadThreads = new Set(mockChats.filter((m) => m.sender_role === "client" && !m.read).map((m) => m.client_id)).size;
   const overdue = overduePayments().length;
@@ -26,9 +26,8 @@ export function PTBottomNav() {
             const active = end ? pathname === match : pathname.startsWith(match);
             return (
               <li key={label}>
-                <NavLink
+                <Link
                   to={to}
-                  end={end}
                   className={cn(
                     "flex flex-col items-center justify-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors",
                     active ? (accent ? "text-accent" : "text-primary") : "text-muted-foreground hover:text-foreground",
@@ -43,7 +42,7 @@ export function PTBottomNav() {
                     )}
                   </div>
                   <span>{label}</span>
-                </NavLink>
+                </Link>
               </li>
             );
           })}

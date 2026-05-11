@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { User, Dumbbell, Bell, Calendar, Wallet, Palette, Shield, Cog, Settings as SettingsIcon, LogOut } from "lucide-react";
 import { SettingsLayout, type SettingsSection } from "@/components/SettingsLayout";
 import { useDemo } from "@/contexts/DemoContext";
@@ -40,13 +40,13 @@ export default function ClientSettings() {
   function handleSave() {
     toast.success("Definições guardadas", { id: "settings-saved" });
     setActive(null);
-    if (location.hash) navigate("/app/settings", { replace: true });
+    if (location.hash) navigate({ to: "/app/settings", replace: true });
   }
 
   async function handleLogout() {
     setRole(null);
     await signOut();
-    navigate("/auth", { replace: true });
+    navigate({ to: "/login", replace: true });
   }
 
   return (

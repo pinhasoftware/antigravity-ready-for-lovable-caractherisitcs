@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from "react";
 import { Settings as SettingsIcon, Trophy, Flame, Target, Share2, ArrowUp, ArrowDown, Minus, Download } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { mockClients, mockSessions, clientById } from "@/lib/mocks";
 import { greetingPT } from "@/lib/format";
 import { NotificationsBell } from "@/components/NotificationsBell";

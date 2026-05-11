@@ -1,4 +1,5 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { ArrowLeft, Sparkles, Plus, Edit2, PlayCircle, Dumbbell, Apple, History, ClipboardList, ChevronDown, Calendar, Camera, Paperclip, FileText, Trash2, TrendingUp, BookMarked, Copy } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePTUI } from "@/contexts/PTUIContext";

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "@tanstack/react-router";
 import { User, Dumbbell, Bell, Calendar, Users, Palette, Shield, Settings as SettingsIcon, LogOut, HelpCircle, AlertCircle } from "lucide-react";
 import { SettingsLayout, type SettingsSection } from "@/components/SettingsLayout";
 import { useDemo } from "@/contexts/DemoContext";
@@ -44,7 +44,7 @@ export default function PTSettings() {
   async function handleLogout() {
     setRole(null);
     await signOut();
-    navigate("/auth", { replace: true });
+    navigate({ to: "/login", replace: true });
   }
 
   // Permite que as sub-secções registem uma função de guardar personalizada
@@ -54,7 +54,7 @@ export default function PTSettings() {
     if (sectionSaveRef.current) sectionSaveRef.current();
     toast.success("Definições guardadas", { id: "settings-saved" });
     setActive(null);
-    if (location.hash) navigate("/pt/settings", { replace: true });
+    if (location.hash) navigate({ to: "/pt/settings", replace: true });
   }
 
   return (
